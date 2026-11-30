@@ -23,12 +23,12 @@ const network = networkKeys.find(
   (x) => NetworkType[x].toLowerCase() === configNetwork
 )
 if (!network) {
-  throw new Error(
-    `Unknown network.name "${Config.network.name}" in config.json. If you did not make any typos, please consider updating Tezos support NPM packages to get latest networks support:\n - @tezos-x/octez.connect-sdk\n - @taquito/...`
+  console.warn(
+    `Unknown network.name "${Config.network.name}" in config.json; not a built-in octez.connect network. Falling back to a custom network using rpcUrl ${Config.network.rpcUrl}.`
   )
 }
 
-Config.network.networkType = NetworkType[network]
+Config.network.networkType = network ? NetworkType[network] : NetworkType.CUSTOM
 Config.application.isBeaconWallet = !!Config.network.networkType
 Config.application.disableChallenges =
   Config.application.disableChallenges === true
