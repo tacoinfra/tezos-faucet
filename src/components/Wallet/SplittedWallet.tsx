@@ -38,7 +38,7 @@ function SplittedWallet({
 
   // active account event
   wallet.client.subscribeToEvent(BeaconEvent.ACTIVE_ACCOUNT_SET, async (account) => {
-    await setup(account.address)
+    if (account) await setup(account.address)
   });
 
 
