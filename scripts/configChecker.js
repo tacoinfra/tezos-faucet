@@ -134,14 +134,9 @@ if (network) { // Happy path: config verified with success
     process.exit(0);
 }
 
-// Check for newer versions?
-console.log(chalk.bold.red(`Unknown network.name "${Config.network.name}" specified in config.json.`));
-
-const airgapUpdate = suggestEventualPackageUpdate("@tezos-x/octez.connect-sdk");
-const taquitoUpdate = suggestEventualPackageUpdate("@taquito/taquito");
-
-if (!airgapUpdate && !taquitoUpdate) {
-  err(`There seems to be no updates for the Tezos network support NPM packages.\n\nPlease double check your entry, valid values are: ${networkKeys.map(x => `"${NetworkType[x].toLowerCase()}"` ).join(", ")}`);
-}
-
-process.exit(1);
+// Not a built-in octez.connect network: the app falls back to NetworkType.CUSTOM using rpcUrl.
+console.log(chalk.yellow(`network.name "${Config.network.name}" is not a built-in octez.connect network; it will be treated as a custom network using rpcUrl.`));
+suggestEventualPackageUpdate("@tezos-x/octez.connect-sdk");
+suggestEventualPackageUpdate("@taquito/taquito");
+console.log(chalk.green("Configuration is valid."));
+process.exit(0);
