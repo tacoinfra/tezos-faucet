@@ -1,16 +1,17 @@
 {
   "name": "tezos-faucet",
-  "version": "3.0.7",
+  "version": "3.0.8",
   "description": "Tezos Faucet Frontend",
   "license": "MIT",
   "private": true,
   "dependencies": {
-    "@tezos-x/octez.connect-sdk": "4.8.4",
-    "@taquito/beacon-wallet": "24.3.0",
-    "@taquito/signer": "24.3.0",
-    "@taquito/taquito": "24.3.0",
+    "@taquito/beacon-wallet": "25.2.0",
+    "@taquito/signer": "25.2.0",
+    "@taquito/taquito": "25.2.0",
+    "@tezos-x/octez.connect-sdk": "5.0.4",
     "axios": "1.12.2",
     "bootstrap": "5.3.2",
+    "buffer": "6.0.3",
     "html-react-parser": "5.0.7",
     "react": "18.2.0",
     "react-bootstrap": "2.9.1",
@@ -50,5 +51,8 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "allowScripts": {
+    "esbuild": true
   }
 }

@@ -26,17 +26,19 @@ function SplittedWallet({
     user.setUserBalance(balance.toNumber())
   }
 
+  const walletNetworkType = (NetworkType[(network?.networkType || network?.name)?.toUpperCase() as keyof typeof NetworkType] ?? NetworkType.CUSTOM) as any
+
   const wallet = new BeaconWallet({
     name: Config.application.name,
     network: {
-      type: NetworkType[ (network?.networkType || network?.name ).toUpperCase() as keyof typeof NetworkType ] || NetworkType.CUSTOM,
+      type: walletNetworkType,
       rpcUrl: network.rpcUrl,
     },
   })
 
   // active account event
   wallet.client.subscribeToEvent(BeaconEvent.ACTIVE_ACCOUNT_SET, async (account) => {
-    await setup(account.address)
+    if (account) await setup(account.address)
   });
 
 
