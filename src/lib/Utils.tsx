@@ -1,3 +1,7 @@
+import { validateKeyHash, ValidationResult } from "@taquito/utils"
+import bs58check from "bs58check"
+
+
 export const minifyTezosAddress = (address: string): string => {
   if (address)
     return `${address.substring(0, 4)}...${address.substring(
@@ -29,3 +33,24 @@ export const autoSelectInputText = (e: React.SyntheticEvent) => {
   el.focus()
   el.select()
 }
+
+// The Base58 prefix of a tza (stateful) account address, from protocol
+// Vienna: "tza" followed by a 20-byte account hash. Taquito does not know it
+// yet, so a tza address is checked here and every other one by Taquito.
+const TZA_PREFIX = new Uint8Array([6, 161, 241])
+const TZA_PAYLOAD_LENGTH = 20
+
+const isTzaAddress = (value: string): boolean => {
+  if (!value.startsWith("tza")) return false
+  const bytes = bs58check.decodeUnsafe(value)
+  return (
+    bytes !== undefined &&
+    bytes.length === TZA_PREFIX.length + TZA_PAYLOAD_LENGTH &&
+    TZA_PREFIX.every((b, i) => bytes[i] === b)
+  )
+}
+
+// Whether the faucet can send to an address: a user account, either a public
+// key hash (tz1 to tz4) or a tza account.
+export const isValidRecipient = (value: string): boolean =>
+  validateKeyHash(value) === ValidationResult.VALID || isTzaAddress(value)

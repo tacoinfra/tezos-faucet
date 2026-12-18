@@ -1,7 +1,6 @@
-import { validateKeyHash } from "@taquito/utils"
 import { ChangeEvent, useState } from "react"
 import { Form } from "react-bootstrap"
-import { autoSelectInputText } from "../../lib/Utils"
+import { autoSelectInputText, isValidRecipient } from "../../lib/Utils"
 import FaucetRequestButton from "./FaucetRequestButton"
 
 import { Network, StatusContext } from "../../lib/Types"
@@ -30,7 +29,7 @@ export default function FaucetToInputRequest({
   const handleInput = (event: ChangeEvent<HTMLInputElement>) => {
     const value: string = event.target.value
 
-    if (value.length === 0 || validateKeyHash(value) === 3) {
+    if (value.length === 0 || isValidRecipient(value)) {
       setInputToAddr(value)
 
       if (value.length > 0) setInputClass("is-valid")
@@ -45,7 +44,7 @@ export default function FaucetToInputRequest({
       <Form.Group className="faucet-address-to">
         <Form.Control
           type="text"
-          placeholder="tz1..."
+          placeholder="tz1... or tza..."
           id={inputId}
           className={inputClass}
           disabled={status.isLoading}
