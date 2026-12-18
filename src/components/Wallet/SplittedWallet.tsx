@@ -1,11 +1,16 @@
-// import { TezosToolkit } from "@taquito/taquito"
-import { BeaconWallet, BeaconEvent } from "@taquito/beacon-wallet"
+import {
+  AccountInfo,
+  BeaconEvent,
+  DAppClient,
+  getDAppClientInstance,
+  NetworkType,
+} from "@tezos-x/octez.connect-sdk"
 import Config from "../../Config"
-import { useEffect } from "react"
+import { useEffect, useMemo } from "react"
 import { Button, Card, Row, Col } from "react-bootstrap"
 import UserInfo from "../Faucet/UserInfo"
+import { getBalance } from "../../lib/Utils"
 import { Network, TestnetContext, UserContext } from "../../lib/Types"
-import { NetworkType } from "@tezos-x/octez.connect-sdk"
 
 function SplittedWallet({
   user,
@@ -21,26 +26,28 @@ function SplittedWallet({
    */
   const setup = async (userAddress: string): Promise<void> => {
     user.setUserAddress(userAddress)
-
-    const balance = await testnetContext.Tezos.tz.getBalance(userAddress)
-    user.setUserBalance(balance.toNumber())
+    user.setUserBalance(await getBalance(network.rpcUrl, userAddress))
   }
 
-  const walletNetworkType = (NetworkType[(network?.networkType || network?.name)?.toUpperCase() as keyof typeof NetworkType] ?? NetworkType.CUSTOM) as any
+  const walletNetworkType =
+    NetworkType[
+      (network?.networkType || network?.name)?.toUpperCase() as keyof typeof NetworkType
+    ] ?? NetworkType.CUSTOM
 
-  const wallet = new BeaconWallet({
-    name: Config.application.name,
-    network: {
-      type: walletNetworkType,
-      rpcUrl: network.rpcUrl,
-    },
-  })
-
-  // active account event
-  wallet.client.subscribeToEvent(BeaconEvent.ACTIVE_ACCOUNT_SET, async (account) => {
-    if (account) await setup(account.address)
-  });
-
+  // One client for the page. The faucet only needs the connected account's
+  // address, which may be a tz1-tz4 or a tza (stateful) account.
+  const client: DAppClient = useMemo(
+    () =>
+      getDAppClientInstance({
+        name: Config.application.name,
+        network: {
+          type: walletNetworkType,
+          name: network.name,
+          rpcUrl: network.rpcUrl,
+        },
+      }),
+    []
+  )
 
   const connectWallet = async (): Promise<void> => {
     if (!network.networkType) {
@@ -49,37 +56,36 @@ function SplittedWallet({
     }
 
     try {
-      const permissions = await wallet.client.requestPermissions();
+      await client.requestPermissions()
     } catch (err: any) {
-      console.log("Could not connect to wallet:\n", err.message);
+      console.log("Could not connect to wallet:\n", err.message)
     }
-
   }
 
   useEffect(() => {
     ;(async () => {
-      // creates a wallet instance
-      testnetContext.Tezos.setWalletProvider(wallet)
-      testnetContext.setWallet(wallet)
+      testnetContext.setWallet(client)
 
-      const activeAccount = await wallet.client.getActiveAccount()
-      if (activeAccount) {
-        const userAddress = activeAccount.address
-        await setup(userAddress)
-      }
+      await client.subscribeToEvent(
+        BeaconEvent.ACTIVE_ACCOUNT_SET,
+        async (account: AccountInfo) => {
+          if (account) await setup(account.address)
+        }
+      )
 
+      const activeAccount = await client.getActiveAccount()
+      if (activeAccount) await setup(activeAccount.address)
     })()
   }, [])
 
   const disconnectWallet = async (): Promise<void> => {
-
     user.setUserAddress("")
     user.setUserBalance(0)
 
     try {
-      await wallet.client.disconnect();
+      await client.disconnect()
     } catch (err: any) {
-      console.log("Could not disconnect from wallet:\n", err.message);
+      console.log("Could not disconnect from wallet:\n", err.message)
     }
 
     window.location.reload()
