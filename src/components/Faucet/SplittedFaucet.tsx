@@ -5,6 +5,7 @@ import Parser from "html-react-parser"
 import FaucetToWalletRequest from "./FaucetToWalletRequest"
 import FaucetToInputRequest from "./FaucetToInputRequest"
 import Config from "../../Config"
+import { getBalance } from "../../lib/Utils"
 
 import { Network, UserContext, StatusContext } from "../../lib/Types"
 
@@ -47,11 +48,10 @@ export default function SplittedFaucet({
 
   const readBalances = async (): Promise<void> => {
     try {
-      const faucetBalance = await Tezos.tz.getBalance(faucetAddress)
-      setFaucetBalance(faucetBalance.toNumber())
+      setFaucetBalance(await getBalance(network.rpcUrl, faucetAddress))
 
-      const userBalance = await Tezos.tz.getBalance(user.userAddress)
-      user.setUserBalance(userBalance.toNumber())
+      if (user.userAddress)
+        user.setUserBalance(await getBalance(network.rpcUrl, user.userAddress))
     } catch (error) {
       //console.log(error);
     }

@@ -54,3 +54,15 @@ const isTzaAddress = (value: string): boolean => {
 // key hash (tz1 to tz4) or a tza account.
 export const isValidRecipient = (value: string): boolean =>
   validateKeyHash(value) === ValidationResult.VALID || isTzaAddress(value)
+
+// The balance of an account, in mutez, read straight from the node. Taquito's
+// own balance calls refuse tza addresses, which it does not know yet.
+export const getBalance = async (
+  rpcUrl: string,
+  address: string
+): Promise<number> => {
+  const url = `${rpcUrl.replace(/\/+$/, "")}/chains/main/blocks/head/context/contracts/${encodeURIComponent(address)}/balance`
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`Could not read the balance of ${address}`)
+  return Number(await response.json())
+}

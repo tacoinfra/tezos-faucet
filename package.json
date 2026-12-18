@@ -5,7 +5,6 @@
   "license": "MIT",
   "private": true,
   "dependencies": {
-    "@taquito/beacon-wallet": "25.2.0",
     "@taquito/signer": "25.2.0",
     "@taquito/taquito": "25.2.0",
     "@tezos-x/octez.connect-sdk": "5.0.5",

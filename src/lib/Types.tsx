@@ -1,7 +1,6 @@
 import { Dispatch, SetStateAction } from "react"
 import { TezosToolkit } from "@taquito/taquito"
-import { BeaconWallet } from "@taquito/beacon-wallet"
-import { NetworkType } from "@tezos-x/octez.connect-sdk"
+import { DAppClient, NetworkType } from "@tezos-x/octez.connect-sdk"
 
 type ApplicationConfig = {
   name: string
@@ -55,7 +54,7 @@ export type UserContext = {
 
 export type TestnetContext = {
   network: Network
-  wallet: BeaconWallet
+  wallet: DAppClient | null
   setWallet: Dispatch<SetStateAction<any>>
   Tezos: TezosToolkit
   setTezos: Dispatch<SetStateAction<any>>
