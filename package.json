@@ -7,7 +7,7 @@
   "dependencies": {
     "@taquito/signer": "25.2.0",
     "@taquito/taquito": "25.2.0",
-    "@tezos-x/octez.connect-sdk": "5.0.5",
+    "@tezos-x/octez.connect-sdk": "file:vendor/octez.connect/tezos-x-octez.connect-sdk-5.0.6.tgz",
     "axios": "1.12.2",
     "bootstrap": "5.3.2",
     "bs58check": "4.0.0",
@@ -54,5 +54,19 @@
   },
   "allowScripts": {
     "esbuild": true
+  },
+  "overrides": {
+    "@tezos-x/octez.connect-blockchain-substrate": "file:vendor/octez.connect/tezos-x-octez.connect-blockchain-substrate-5.0.6.tgz",
+    "@tezos-x/octez.connect-blockchain-tezos": "file:vendor/octez.connect/tezos-x-octez.connect-blockchain-tezos-5.0.6.tgz",
+    "@tezos-x/octez.connect-core": "file:vendor/octez.connect/tezos-x-octez.connect-core-5.0.6.tgz",
+    "@tezos-x/octez.connect-dapp": "file:vendor/octez.connect/tezos-x-octez.connect-dapp-5.0.6.tgz",
+    "@tezos-x/octez.connect-sdk": "file:vendor/octez.connect/tezos-x-octez.connect-sdk-5.0.6.tgz",
+    "@tezos-x/octez.connect-transport-matrix": "file:vendor/octez.connect/tezos-x-octez.connect-transport-matrix-5.0.6.tgz",
+    "@tezos-x/octez.connect-transport-postmessage": "file:vendor/octez.connect/tezos-x-octez.connect-transport-postmessage-5.0.6.tgz",
+    "@tezos-x/octez.connect-transport-walletconnect": "file:vendor/octez.connect/tezos-x-octez.connect-transport-walletconnect-5.0.6.tgz",
+    "@tezos-x/octez.connect-types": "file:vendor/octez.connect/tezos-x-octez.connect-types-5.0.6.tgz",
+    "@tezos-x/octez.connect-ui": "file:vendor/octez.connect/tezos-x-octez.connect-ui-5.0.6.tgz",
+    "@tezos-x/octez.connect-utils": "file:vendor/octez.connect/tezos-x-octez.connect-utils-5.0.6.tgz",
+    "@tezos-x/octez.connect-wallet": "file:vendor/octez.connect/tezos-x-octez.connect-wallet-5.0.6.tgz"
   }
 }
